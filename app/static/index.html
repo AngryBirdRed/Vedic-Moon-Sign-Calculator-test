@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vedic Moon Sign Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #e8e6f0;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: #f4d03f;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 20px rgba(244, 208, 63, 0.3);
+        }
+
+        .subtitle {
+            color: #a8a5b8;
+            font-size: 1rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #c9c6d9;
+            margin-bottom: 0.5rem;
+        }
+
+        label .optional {
+            color: #7a7890;
+            font-weight: 400;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            font-size: 1rem;
+            font-family: 'DM Sans', sans-serif;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            color: #fff;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #f4d03f;
+            box-shadow: 0 0 0 3px rgba(244, 208, 63, 0.15);
+        }
+
+        input::placeholder {
+            color: #6b6880;
+        }
+
+        select option {
+            background: #24243e;
+            color: #fff;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        button {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, #f4d03f 0%, #e6b800 100%);
+            color: #1a1a2e;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(244, 208, 63, 0.35);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .moon-sign {
+            font-family: 'Crimson Pro', serif;
+            font-size: 3rem;
+            font-weight: 600;
+            color: #f4d03f;
+            margin-bottom: 0.25rem;
+        }
+
+        .moon-sign-number {
+            color: #a8a5b8;
+            font-size: 1rem;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .result-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .result-item.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .result-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #7a7890;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .result-value.highlight {
+            color: #f4d03f;
+        }
+
+        .error {
+            background: rgba(220, 53, 69, 0.15);
+            border: 1px solid rgba(220, 53, 69, 0.3);
+            color: #ff6b7a;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .hint {
+            font-size: 0.75rem;
+            color: #6b6880;
+            margin-top: 0.25rem;
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 1.5rem 0;
+        }
+
+        footer {
+            text-align: center;
+            color: #6b6880;
+            font-size: 0.875rem;
+            margin-top: 2rem;
+        }
+
+        footer a {
+            color: #f4d03f;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>☽ Moon Sign Calculator</h1>
+            <p class="subtitle">Vedic Astrology with Swiss Ephemeris</p>
+        </header>
+
+        <div class="card">
+            <div class="error" id="error"></div>
+            
+            <form id="birthForm">
+                <div class="form-group">
+                    <label for="birth_date">Birth Date</label>
+                    <input type="date" id="birth_date" name="birth_date" required>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label for="birth_time">Birth Time <span class="optional">(optional)</span></label>
+                        <input type="time" id="birth_time" name="birth_time" step="1">
+                        <p class="hint">Defaults to noon if not provided</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="timezone">Timezone</label>
+                        <select id="timezone" name="timezone" required>
+                            <option value="">Select timezone...</option>
+                            <option value="Asia/Kolkata">India (IST)</option>
+                            <option value="America/New_York">US Eastern</option>
+                            <option value="America/Chicago">US Central</option>
+                            <option value="America/Denver">US Mountain</option>
+                            <option value="America/Los_Angeles">US Pacific</option>
+                            <option value="Europe/London">UK (GMT/BST)</option>
+                            <option value="Europe/Paris">Central Europe</option>
+                            <option value="Asia/Dubai">Dubai (GST)</option>
+                            <option value="Asia/Singapore">Singapore</option>
+                            <option value="Asia/Tokyo">Japan</option>
+                            <option value="Australia/Sydney">Sydney</option>
+                            <option value="Pacific/Auckland">New Zealand</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="birth_location">Birth Location (coordinates)</label>
+                    <input type="text" id="birth_location" name="birth_location" 
+                           placeholder="e.g., 28.6139,77.2090" required>
+                    <p class="hint">Format: latitude,longitude (use Google Maps to find coordinates)</p>
+                </div>
+
+                <button type="submit" id="submitBtn">Calculate Moon Sign</button>
+            </form>
+        </div>
+
+        <div class="card result" id="result">
+            <div class="result-header">
+                <div class="moon-sign" id="moonSign">—</div>
+                <div class="moon-sign-number">Rashi #<span id="moonSignNumber">—</span></div>
+            </div>
+
+            <div class="result-grid">
+                <div class="result-item">
+                    <div class="result-label">Nakshatra</div>
+                    <div class="result-value highlight" id="nakshatra">—</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Pada</div>
+                    <div class="result-value" id="pada">—</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Moon Longitude</div>
+                    <div class="result-value" id="longitude">—</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Nakshatra #</div>
+                    <div class="result-value" id="nakshatraNumber">—</div>
+                </div>
+                <div class="result-item full-width">
+                    <div class="result-label">Calculation Time (UTC)</div>
+                    <div class="result-value" id="utcTime">—</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            Using <a href="https://www.astro.com/swisseph/" target="_blank">Swiss Ephemeris</a> with Lahiri Ayanamsa
+        </footer>
+    </div>
+
+    <script>
+        const form = document.getElementById('birthForm');
+        const errorDiv = document.getElementById('error');
+        const resultDiv = document.getElementById('result');
+        const submitBtn = document.getElementById('submitBtn');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            errorDiv.classList.remove('show');
+            resultDiv.classList.remove('show');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Calculating...';
+
+            const formData = new FormData(form);
+            const data = {
+                birth_date: formData.get('birth_date'),
+                birth_location: formData.get('birth_location'),
+                timezone: formData.get('timezone')
+            };
+
+            // Add birth time if provided
+            const birthTime = formData.get('birth_time');
+            if (birthTime) {
+                data.birth_time = birthTime + ':00';
+            }
+
+            try {
+                const response = await fetch('/calculate-moon-sign', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.detail || 'Calculation failed');
+                }
+
+                // Display results
+                document.getElementById('moonSign').textContent = result.moon_sign;
+                document.getElementById('moonSignNumber').textContent = result.moon_sign_number;
+                document.getElementById('nakshatra').textContent = result.nakshatra;
+                document.getElementById('nakshatraNumber').textContent = result.nakshatra_number;
+                document.getElementById('pada').textContent = result.nakshatra_pada;
+                document.getElementById('longitude').textContent = result.moon_longitude.toFixed(4) + '°';
+                document.getElementById('utcTime').textContent = result.calculation_datetime_utc;
+
+                resultDiv.classList.add('show');
+
+            } catch (err) {
+                errorDiv.textContent = err.message;
+                errorDiv.classList.add('show');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Calculate Moon Sign';
+            }
+        });
+    </script>
+</body>
+</html>
+
